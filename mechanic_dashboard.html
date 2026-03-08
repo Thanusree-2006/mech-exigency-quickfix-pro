@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mechanic Dispatch Dashboard | QuickFix Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* Modern & Beautiful CSS Styling */
+        :root {
+            --primary-blue: #007bff;
+            --dark-blue: #0056b3;
+            --success-green: #28a745;
+            --danger-red: #dc3545;
+            --warning-yellow: #ffc107;
+            --info-light-blue: #17a2b8;
+
+            --bg-light: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-dark: #343a40;
+            --text-muted: #6c757d;
+            --border-light: #e9ecef;
+
+            --border-radius-base: 10px;
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 6px 20px var(--shadow-medium);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-weight: 700;
+            font-size: 2.5em;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-weight: 300;
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        /* Real-time Clock */
+        #current-time {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--warning-yellow);
+            display: block;
+            margin-top: 10px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        #welcome-message {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Inline Notification System */
+        #notification-bar {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            padding: 15px 20px;
+            text-align: center;
+            background-color: var(--success-green);
+            color: white;
+            border-radius: 0 0 var(--border-radius-base) var(--border-radius-base);
+            box-shadow: 0 4px 15px var(--shadow-medium);
+            z-index: 1000;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            font-weight: 600;
+        }
+        #notification-bar.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #notification-bar.info { background-color: var(--info-light-blue); }
+        #notification-bar.error { background-color: var(--danger-red); }
+        #notification-bar.warning { background-color: var(--warning-yellow); }
+        #notification-bar i { margin-right: 10px; }
+
+
+        /* Main Dashboard Grid */
+        main {
+            flex-grow: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 25px 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        
+        /* New Container for Logged-in view */
+        #dashboard-content {
+            display: contents; /* Allows main to still control the grid layout of children */
+        }
+        
+        /* New Styles for Auth Cards */
+        #auth-view {
+            grid-column: 1 / -1; /* Make auth cards span the full width */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+
+        /* Dashboard Cards (Sections) */
+        .dashboard-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius-base);
+            box-shadow: 0 5px 15px var(--shadow-light);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px var(--shadow-medium);
+        }
+
+        .dashboard-card h2 {
+            color: var(--dark-blue);
+            font-weight: 700;
+            font-size: 1.8em;
+            margin-top: 0;
+            margin-bottom: 25px;
+            border-bottom: 3px solid var(--border-light);
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .dashboard-card h2 i {
+            margin-right: 15px;
+            color: var(--primary-blue);
+            font-size: 1.2em;
+        }
+
+        .dashboard-card p {
+            font-size: 1em;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+            flex-grow: 1;
+        }
+
+        /* Buttons */
+        button {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.2s ease, transform 0.1s, box-shadow 0.2s;
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px var(--shadow-light);
+        }
+        button:hover {
+            background-color: var(--dark-blue);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+        button:active {
+            transform: translateY(-1px);
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Specific Button Styles */
+        #toggle-duty-btn {
+            background-color: var(--success-green);
+            padding: 20px 35px;
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-top: auto;
+            margin-bottom: 0;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        #toggle-duty-btn.offline {
+            background-color: var(--danger-red);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+        #toggle-duty-btn:hover { background-color: #218838; }
+        #toggle-duty-btn.offline:hover { background-color: #c82333; }
+        
+        /* Status Indicator */
+        #status-indicator {
+            font-size: 1em;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #e6ffe6;
+            color: var(--success-green);
+            border: 1px solid var(--success-green);
+            transition: all 0.3s;
+        }
+        #status-indicator.offline {
+            background-color: #ffe6e6;
+            color: var(--danger-red);
+            border: 1px solid var(--danger-red);
+        }
+
+        /* Earnings Display */
+        .earnings-display {
+            background: linear-gradient(45deg, var(--info-light-blue), var(--primary-blue));
+            color: white;
+            padding: 25px;
+            border-radius: var(--border-radius-base);
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 15px rgba(23, 162, 184, 0.5);
+            animation: pulse 2s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+        .earnings-display .label {
+            font-size: 1em;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        .earnings-display .amount {
+            font-size: 3em;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        /* Job Queue */
+        #job-queue {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: var(--border-radius-base);
+            background: #fff8e1;
+            color: #856404;
+            border: 2px solid var(--warning-yellow);
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.2);
+            transition: all 0.3s ease;
+        }
+        #job-queue h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: var(--warning-yellow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .job-card {
+            background: var(--card-bg);
+            border-left: 5px solid var(--danger-red);
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 1px 6px var(--shadow-light);
+            transition: background-color 0.2s ease, transform 0.1s;
+        }
+        .job-card:hover {
+            background-color: #fcfcfc;
+            transform: scale(1.01);
+        }
+        .job-card strong {
+            color: var(--danger-red);
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+        .job-card p {
+            margin: 0;
+            font-size: 0.9em;
+            color: var(--text-muted);
+        }
+        .job-card .job-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .job-card .job-actions button {
+            margin-top: 0;
+            padding: 10px 18px;
+            font-size: 0.9em;
+            font-weight: 600;
+            border-radius: 5px;
+            flex-grow: 1;
+        }
+
+        /* Accepted Job Card Style & In-Progress Button */
+        .job-card.accepted {
+            border-left: 5px solid var(--success-green);
+            background-color: #e6f7ff;
+            animation: accepted-glow 1.5s infinite alternate;
+        }
+        @keyframes accepted-glow {
+            0% { box-shadow: 0 0 5px rgba(40, 167, 69, 0.3); }
+            100% { box-shadow: 0 0 15px rgba(40, 167, 69, 0.6); }
+        }
+
+        /* Form Elements & Feature Boxes */
+        .feature-box {
+            background: var(--bg-light);
+            padding: 25px;
+            border-radius: var(--border-radius-base);
+            margin-top: 20px;
+            border: 2px dashed var(--border-light);
+            flex-grow: 1;
+        }
+        .feature-box h3 {
+            color: var(--text-dark);
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="text"], input[type="number"], select, input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 1em;
+            color: var(--text-dark);
+            transition: border-color 0.2s ease, box-shadow 0.2s;
+            background-color: #fff;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus, input[type="password"]:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+        .note {
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.9em;
+            margin-top: 10px;
+            padding: 5px 0;
+            min-height: 20px;
+        }
+        
+        /* Quote Tool (Dynamic elements) */
+        #quote-results {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #e0f7fa;
+            border: 2px solid var(--info-light-blue);
+            font-weight: 400;
+            transition: all 0.3s ease;
+        }
+        #quote-results h4 {
+             font-size: 1.1em;
+             margin-bottom: 15px;
+             color: var(--dark-blue);
+             border-bottom: 1px dashed var(--info-light-blue);
+             padding-bottom: 8px;
+        }
+        #quote-results p {
+            margin: 8px 0;
+            color: var(--text-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-grow: 0;
+            font-size: 1em;
+        }
+        #quote-results .total-amount {
+            font-size: 1.8em;
+            color: var(--success-green);
+            margin-top: 15px;
+            border-top: 2px solid var(--success-green);
+            padding-top: 15px;
+            font-weight: 700;
+        }
+        
+        /* Utility for input groups */
+        .input-group label {
+            display: block;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+
+        /* Specific card sizing/placement for larger screens */
+        @media (min-width: 992px) { 
+            #status-management {
+                grid-column: span 1;
+                grid-row: span 2; 
+            }
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 50px;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid var(--border-light);
+            color: var(--text-muted);
+            font-size: 0.85em;
+            background-color: var(--card-bg);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="notification-bar"></div>
+
+    <header>
+        <h1><i class="fas fa-tools"></i> QuickFix Pro: Mechanic Dispatch Dashboard</h1>
+        <p>Your ultimate tool for efficient service, real-time dispatch, and transparent earnings.</p>
+        <span id="welcome-message">Please Login or Register to continue.</span>
+        <span id="current-time"><i class="fas fa-clock"></i> 00:00:00</span>
+    </header>
+
+    <main>
+        <div id="auth-view">
+            <section id="login-card" class="dashboard-card">
+                <h2><i class="fas fa-sign-in-alt"></i> Login to Dashboard</h2>
+                <p>Enter your mechanic credentials to access the live dispatch system.</p>
+                <div class="feature-box">
+                    <div class="input-group">
+                        <label for="login-username">Username (e.g., QF-90210)</label>
+                        <input type="text" id="login-username" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Password" required>
+                    </div>
+                    <button onclick="loginUser()"><i class="fas fa-user-lock"></i> Secure Login</button>
+                    <p class="note" style="margin-top: 20px;">Use **Mechanic/123** for a test login.</p>
+                </div>
+            </section>
+
+            <section id="register-card" class="dashboard-card">
+                <h2><i class="fas fa-user-plus"></i> New Mechanic Registration</h2>
+                <p>Sign up to receive your unique mechanic ID and start taking jobs.</p>
+                <div class="feature-box">
+                    <div class="input-group">
+                        <label for="reg-username">Choose Username</label>
+                        <input type="text" id="reg-username" placeholder="New Username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">Choose Password</label>
+                        <input type="password" id="reg-password" placeholder="New Password" required>
+                    </div>
+                    <button onclick="registerUser()" style="background-color: var(--info-light-blue);"><i class="fas fa-id-card"></i> Register Account</button>
+                    <p class="note" style="margin-top: 20px;">Your credentials are saved locally in the browser.</p>
+                </div>
+            </section>
+        </div>
+
+
+        <div id="dashboard-content" style="display: none;">
+            <section id="status-management" class="dashboard-card">
+                <h2><i class="fas fa-map-marker-alt"></i> Live Dispatch & Status</h2>
+                <p>Manage your online status to receive new service calls. Go *Online* to start scanning for nearby users and respond quickly.</p>
+                
+                <div class="earnings-display">
+                    <div class="label">Today's Estimated Earnings</div>
+                    <div class="amount">$ <span id="daily-earnings">150.75</span></div>
+                </div>
+                
+                <div id="status-indicator"></div>
+
+                <button id="toggle-duty-btn" onclick="toggleDutyStatus()">
+                    <i class="fas fa-toggle-off"></i> Go Offline
+                </button>
+
+                <div id="job-queue" style="display: none;">
+                </div>
+            </section>
+
+            <section id="accessibility-card" class="dashboard-card">
+                <h2><i class="fas fa-globe-americas"></i> Coverage & Zones</h2>
+                <p>Review service unit demand and confirm your availability for calls, especially in *limited-resource areas* to expand accessibility.</p>
+                <div class="feature-box">
+                    <h3><i class="fas fa-search-location"></i> Remote Zone Checker</h3>
+                    <div class="input-group">
+                        <label for="zone-input">Zone Code or Address</label>
+                        <input type="text" id="zone-input" placeholder="e.g., Downtown, HWY-10, North Sector">
+                    </div>
+                    <button onclick="checkCoverage()"><i class="fas fa-route"></i> Check Zone Status</button>
+                    <p class="note" id="zone-result">Displays active mobile units and high-demand zones.</p>
+                </div>
+            </section>
+
+            <section id="knowledge-base-card" class="dashboard-card">
+                <h2><i class="fas fa-cogs"></i> Diagnostic Resources</h2>
+                <p>Access our *Quick Diagnosis Guide* to enhance your knowledge and find repair solutions fast, boosting on-site efficiency.</p>
+                <div class="feature-box">
+                    <h3><i class="fas fa-car"></i> Vehicle Troubleshooting</h3>
+                    <div class="input-group">
+                        <label for="vehicle-type">Select Vehicle Type</label>
+                        <select id="vehicle-type">
+                            <option value="">Select vehicle type...</option>
+                            <option value="sedan">Sedan/Coupe</option>
+                            <option value="truck">Truck/SUV</option>
+                            <option value="electric">Electric Vehicle (EV)</option>
+                        </select>
+                    </div>
+                    <button onclick="showResource()"><i class="fas fa-file-alt"></i> View Checklist/Codes</button>
+                    <p id="tip-result" class="note">Access OBD-II codes, wiring diagrams, and safety checklists.</p>
+                </div>
+            </section>
+
+            <section id="billing-card" class="dashboard-card">
+                <h2><i class="fas fa-receipt"></i> Billing & Charges</h2>
+                <p>Utilize the *dynamic quote tool* for transparent, itemized invoicing. This ensures a positive *Overall Driver Experience* for customers.</p>
+                <div class="feature-box">
+                    <h3><i class="fas fa-calculator"></i> Dynamic Quote Generator</h3>
+                    <div class="input-group">
+                        <label for="service-type">Primary Service</label>
+                        <select id="service-type">
+                            <option value="49.00">Base Call-out Fee ($49.00)</option>
+                            <option value="75.00">Jump Start ($75.00)</option>
+                            <option value="95.00">Tire Change Labor ($95.00)</option>
+                            <option value="120.00">Basic Diagnostic/Fluid Top-up ($120.00)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="distance-input">Travel Distance (KM)</label>
+                        <input type="number" id="distance-input" placeholder="Distance to site" value="5" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label for="labor-hours">Estimated Labor Hours</label>
+                        <input type="number" id="labor-hours" placeholder="e.g., 0.5 or 1.5" value="1" min="0" step="0.5">
+                    </div>
+
+                    <button onclick="generateQuote()"><i class="fas fa-file-invoice-dollar"></i> Generate Final Quote</button>
+                    
+                    <div id="quote-results" style="display: none;">
+                        <h4>Quote Breakdown:</h4>
+                        <p id="quote-service"></p>
+                        <p id="quote-travel"></p>
+                        <p id="quote-labor"></p>
+                        <p class="total-amount">Total Payable: <span id="quote-total"></span></p>
+                        <button id="invoice-btn" onclick="completeJob()" disabled style="background-color: var(--success-green); width: 100%;">
+                            <i class="fas fa-check-circle"></i> Complete & Invoice Job
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="logout-card" class="dashboard-card" style="border-left: 5px solid var(--danger-red);">
+                <h2><i class="fas fa-power-off"></i> Session Management</h2>
+                <p>When you are finished with your shift, please **log out** to secure your account and reset your duty status.</p>
+                <div class="feature-box">
+                    <h3><i class="fas fa-user-circle"></i> Current User: <span id="current-mechanic-id"></span></h3>
+                    <p style="font-style: normal; color: var(--danger-red); flex-grow: 0;">Logging out will automatically set your status to OFF-DUTY and clear any pending local job data.</p>
+                    <button onclick="logoutUser()" style="background-color: var(--danger-red);"><i class="fas fa-sign-out-alt"></i> Logout Now</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2025 QuickFix Pro Dispatch System. All rights reserved. | Mechanic ID: QF-90210
+    </footer>
+
+    <script>
+        // --- Core Application State ---
+        let isLoggedIn = false;
+        let currentUsername = null;
+        let isOnline = false; // Start offline/logged out
+        let dailyEarnings = 150.75; 
+        let currentAcceptedJob = null; // State variable for the job being worked on
+        
+        // Initial list of incoming jobs
+        let jobQueue = [
+            { id: 'J001', distance: '3.2 KM', time: '8 min', issue: 'Flat Tire - Ford Focus', payment: 85.00 },
+            { id: 'J002', distance: '1.1 KM', time: '3 min', issue: 'Dead Battery - Toyota RAV4', payment: 75.00 },
+            { id: 'J003', distance: '5.5 KM', time: '12 min', issue: 'Engine Overheating - BMW X5', payment: 190.00 },
+        ];
+        
+        // Local Storage for simulated users (UNSECURE: FOR DEMO ONLY)
+        const USERS_STORAGE_KEY = 'quickfix_users';
+
+        // --- DOM Element References (Cached for performance) ---
+        const toggleDutyBtn = document.getElementById('toggle-duty-btn');
+        const dailyEarningsSpan = document.getElementById('daily-earnings');
+        const jobQueueDiv = document.getElementById('job-queue');
+        const tipResultP = document.getElementById('tip-result');
+        const vehicleTypeSelect = document.getElementById('vehicle-type');
+        const zoneResultP = document.getElementById('zone-result');
+        const statusIndicatorDiv = document.getElementById('status-indicator');
+        const notificationBar = document.getElementById('notification-bar');
+        const currentTimeSpan = document.getElementById('current-time');
+        const invoiceBtn = document.getElementById('invoice-btn');
+        const dashboardContentDiv = document.getElementById('dashboard-content');
+        const authViewDiv = document.getElementById('auth-view');
+        const welcomeMessageSpan = document.getElementById('welcome-message');
+        const currentMechanicIdSpan = document.getElementById('current-mechanic-id');
+
+        // --- Rate Constants for Quote Generator ---
+        const TRAVEL_RATE_PER_KM = 1.50;
+        const LABOR_RATE_PER_HOUR = 95.00;
+
+        // --- Utility Functions ---
+
+        /** Updates the real-time clock. */
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            currentTimeSpan.innerHTML = `<i class="fas fa-clock"></i> ${timeString}`;
+        }
+        setInterval(updateClock, 1000);
+
+        /** Displays an inline notification. */
+        function showNotification(message, type = 'info', icon = 'info-circle') {
+            notificationBar.className = type;
+            notificationBar.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+            notificationBar.style.display = 'block'; 
+            notificationBar.classList.add('show');
+            
+            setTimeout(() => {
+                notificationBar.classList.remove('show');
+                setTimeout(() => { notificationBar.style.display = 'none'; }, 300); 
+            }, 4000);
+        }
+
+        // --- AUTHENTICATION FUNCTIONS ---
+
+        /** Initializes the user database with a default test user if empty. */
+        function initializeUserDatabase() {
+            let users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY));
+            if (!users || Object.keys(users).length === 0) {
+                // Add a test user if the database is empty
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify({
+                    "mechanic": { password: "123" } // UNSECURE: DEMO ONLY
+                }));
+            }
+        }
+
+        /** Handles user registration (Demo) */
+        function registerUser() {
+            const usernameInput = document.getElementById('reg-username').value.trim().toLowerCase();
+            const passwordInput = document.getElementById('reg-password').value;
+
+            if (usernameInput.length < 3 || passwordInput.length < 3) {
+                showNotification('Username and password must be at least 3 characters.', 'warning', 'lock');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
+
+            if (users[usernameInput]) {
+                showNotification(`User **${usernameInput}** already exists. Please log in.`, 'error', 'user-alt-slash');
+                return;
+            }
+
+            users[usernameInput] = { password: passwordInput };
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+
+            showNotification(`✅ Registration successful! User **${usernameInput}** created. Please log in.`, 'success', 'check-circle');
+            document.getElementById('reg-username').value = '';
+            document.getElementById('reg-password').value = '';
+        }
+
+        /** Handles user login (Demo) */
+        function loginUser() {
+            const usernameInput = document.getElementById('login-username').value.trim().toLowerCase();
+            const passwordInput = document.getElementById('login-password').value;
+            const users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '{}');
+
+            if (users[usernameInput] && users[usernameInput].password === passwordInput) {
+                isLoggedIn = true;
+                currentUsername = usernameInput.toUpperCase();
+                
+                // Set the initial status to online and render the dashboard
+                isOnline = true;
+                
+                renderApp();
+                showNotification(`👋 Welcome back, **${currentUsername}**! You are now ON-DUTY.`, 'success', 'user-check');
+
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+
+            } else {
+                showNotification('Invalid username or password. Try again.', 'error', 'times-circle');
+            }
+        }
+
+        /** Handles user logout */
+        function logoutUser() {
+            if (currentAcceptedJob) {
+                showNotification('🛑 Cannot log out. Job is in progress. Complete or cancel the job first.', 'error', 'exclamation-triangle');
+                return;
+            }
+            
+            isLoggedIn = false;
+            currentUsername = null;
+            isOnline = false; // Reset status
+            dailyEarnings = 150.75; // Reset earnings for the demo
+            
+            renderApp();
+            showNotification('🚪 You have successfully logged out. Dashboard access revoked.', 'info', 'sign-out-alt');
+        }
+
+        /** Renders the correct view (Auth or Dashboard) based on login status. */
+        function renderApp() {
+            if (isLoggedIn) {
+                authViewDiv.style.display = 'none';
+                dashboardContentDiv.style.display = 'contents';
+                welcomeMessageSpan.innerHTML = `<i class="fas fa-user-cog"></i> Logged in as: ${currentUsername}`;
+                currentMechanicIdSpan.textContent = currentUsername;
+
+                renderDutyStatus(); // Initialize ON-DUTY status
+                renderJobQueue();
+                renderEarnings();
+
+            } else {
+                authViewDiv.style.display = 'grid';
+                dashboardContentDiv.style.display = 'none';
+                welcomeMessageSpan.innerHTML = 'Please Login or Register to continue.';
+                
+            }
+        }
+
+        // --- DASHBOARD LOGIC (Same as original code) ---
+
+        /** Updates the display for the mechanic's earnings. */
+        function renderEarnings() {
+            dailyEarningsSpan.textContent = dailyEarnings.toFixed(2);
+        }
+
+        /** Updates the text and appearance of the Online/Offline button and status indicator. */
+        function renderDutyStatus() {
+            if (isOnline) {
+                toggleDutyBtn.classList.remove('offline');
+                toggleDutyBtn.innerHTML = '<i class="fas fa-toggle-off"></i> Go Offline';
+                statusIndicatorDiv.textContent = 'Status: ON-DUTY | Ready for Dispatch';
+                statusIndicatorDiv.classList.remove('offline');
+                statusIndicatorDiv.classList.add('online');
+                jobQueueDiv.style.display = 'block'; 
+            } else {
+                toggleDutyBtn.classList.add('offline');
+                toggleDutyBtn.innerHTML = '<i class="fas fa-toggle-on"></i> Go Online';
+                statusIndicatorDiv.textContent = 'Status: OFF-DUTY | Jobs Disabled';
+                statusIndicatorDiv.classList.add('offline');
+                statusIndicatorDiv.classList.remove('online');
+                jobQueueDiv.style.display = 'none';
+            }
+        }
+
+        /** Dynamically generates the HTML for incoming jobs in the queue. */
+        function renderJobQueue() {
+            // Reset the queue content
+            jobQueueDiv.innerHTML = '<h3><i class="fas fa-bell"></i> Incoming Service Calls</h3>';
+
+            if (isOnline) {
+                if (currentAcceptedJob) {
+                    // Display the accepted job prominently
+                    const job = currentAcceptedJob;
+                    const acceptedCard = document.createElement('div');
+                    acceptedCard.classList.add('job-card', 'accepted');
+                    acceptedCard.innerHTML = `
+                        <strong><i class="fas fa-wrench"></i> IN PROGRESS: Job ID ${job.id}</strong>
+                        <p>${job.issue}</p>
+                        <p>Destination: ${job.distance} (${job.time} drive)</p>
+                        <p style="font-weight: 600; color: var(--success-green);">Dispatch Confirmed. Complete the quote below to finish!</p>
+                    `;
+                    jobQueueDiv.appendChild(acceptedCard);
+                }
+
+                if (jobQueue.length > 0) {
+                    jobQueue.forEach(job => {
+                        const jobCard = document.createElement('div');
+                        jobCard.classList.add('job-card');
+                        jobCard.setAttribute('data-job-id', job.id);
+                        
+                        jobCard.innerHTML = `
+                            <strong>Job ID ${job.id} ($${job.payment.toFixed(2)})</strong>
+                            <p>${job.issue}</p>
+                            <p>Distance: ${job.distance} (${job.time} drive)</p>
+                            <div class="job-actions">
+                                <button class="accept-btn" ${currentAcceptedJob ? 'disabled' : ''} onclick="handleJobAction('${job.id}', 'accept')"><i class="fas fa-check-circle"></i> Accept</button>
+                                <button class="reject-btn" ${currentAcceptedJob ? 'disabled' : ''} onclick="handleJobAction('${job.id}', 'reject')"><i class="fas fa-times-circle"></i> Reject</button>
+                            </div>
+                        `;
+                        jobQueueDiv.appendChild(jobCard);
+                    });
+                } else if (!currentAcceptedJob) {
+                    jobQueueDiv.innerHTML += '<p style="color:var(--text-muted); margin: 0; padding-top: 10px; text-align: center;">🎉 All clear! No new calls at the moment.</p>';
+                }
+                jobQueueDiv.style.display = 'block';
+            } else {
+                jobQueueDiv.style.display = 'none';
+            }
+        }
+
+        /** Handles the click event for the Go Online/Offline button. */
+        function toggleDutyStatus() {
+            if (!isLoggedIn) {
+                 showNotification('🔒 Please log in first to manage your duty status.', 'error', 'lock');
+                 return;
+            }
+
+            if (currentAcceptedJob) {
+                showNotification(`🛑 Cannot go offline. Job ${currentAcceptedJob.id} is in progress. Complete or cancel the job first.`, 'error', 'exclamation-triangle');
+                return;
+            }
+
+            isOnline = !isOnline;
+            renderDutyStatus();
+            renderJobQueue();
+            
+            const statusMessage = isOnline 
+                ? '✅ Status changed: You are now ON-DUTY. Incoming jobs enabled.' 
+                : '😴 Status changed: You are now OFF-DUTY. Enjoy your break!';
+            showNotification(statusMessage, isOnline ? 'success' : 'info', isOnline ? 'check-circle' : 'bed');
+        }
+
+        /** Processes job acceptance or rejection. */
+        function handleJobAction(jobId, action) {
+            if (!isLoggedIn) {
+                 showNotification('🔒 Please log in first to accept jobs.', 'error', 'lock');
+                 return;
+            }
+
+            if (currentAcceptedJob && action === 'accept') {
+                showNotification(`⚠ Job ${currentAcceptedJob.id} is already in progress. Finish that job before accepting a new one.`, 'warning', 'exclamation-triangle');
+                return;
+            }
+            
+            const jobIndex = jobQueue.findIndex(job => job.id === jobId);
+            
+            if (jobIndex > -1) {
+                const job = jobQueue[jobIndex];
+                jobQueue.splice(jobIndex, 1);
+                
+                if (action === 'accept') {
+                    currentAcceptedJob = job;
+                    showNotification(`🚀 Job ${jobId} accepted! Navigation initiated to ${job.distance}. Head to Billing to generate the quote.`, 'success', 'route');
+                    
+                    // Reset quote tool for the new job
+                    document.getElementById('quote-results').style.display = 'none';
+                    invoiceBtn.disabled = true;
+
+                } else {
+                    showNotification(`❌ Job ${jobId} rejected. It will be re-assigned.`, 'error', 'times-circle');
+                }
+                
+                renderJobQueue();
+            }
+        }
+
+        /** Simulates checking coverage for a zone and updates the result text. */
+        function checkCoverage() {
+            if (!isLoggedIn) {
+                 zoneResultP.innerHTML = '🔒 Please log in to check zone coverage.';
+                 return;
+            }
+            const zoneInput = document.getElementById('zone-input').value.trim();
+            let result = '';
+
+            if (zoneInput === '') {
+                zoneResultP.innerHTML = 'Please enter a zone code or address to check coverage.';
+                return;
+            } else if (zoneInput.toLowerCase().includes('remote') || zoneInput.toLowerCase().includes('highway')) {
+                result = `🚨 Zone: **${zoneInput}** - **Low Coverage (1 Unit)**. High demand bonus active! 💰`;
+            } else if (zoneInput.toLowerCase().includes('busy') || zoneInput.toLowerCase().includes('downtown')) {
+                result = `🚦 Zone: **${zoneInput}** - **High Traffic (5 Units)**. Expect quick service demand.`;
+            } else {
+                result = `🟢 Zone: **${zoneInput}** - **Optimal Coverage (8+ Units)**. All good.`;
+            }
+
+            zoneResultP.innerHTML = result;
+        }
+
+        /** Displays the correct knowledge resource based on the vehicle type selection. */
+        function showResource() {
+            if (!isLoggedIn) {
+                 tipResultP.innerHTML = '🔒 Please log in to view diagnostic resources.';
+                 return;
+            }
+            const vehicle = vehicleTypeSelect.value;
+            let tip = '';
+
+            switch (vehicle) {
+                case 'sedan':
+                    tip = '📖 *Sedan/Coupe Checklist*: Check tire pressure (30-35 PSI typical), fuse box diagrams, and tow points.';
+                    break;
+                case 'truck':
+                    tip = '🚛 *Truck/SUV Checklist*: Focus on heavy-duty batteries, 4x4 system diagnostics, and jack load capacity.';
+                    break;
+                case 'electric':
+                    tip = '⚡ *EV Safety Checklist: *CRITICAL: Use high-voltage insulated gloves. Only touch the low-voltage (12V) system for jump-starts.';
+                    break;
+                default:
+                    tip = 'Access OBD-II codes, wiring diagrams, and safety checklists.';
+                    break;
+            }
+
+            tipResultP.innerHTML = tip;
+        }
+        
+        /** Generates a dynamic, itemized quote based on inputs. */
+        function generateQuote() {
+            if (!currentAcceptedJob) {
+                showNotification('🛑 No job in progress. Please accept a service call before generating a quote.', 'error', 'ban');
+                document.getElementById('quote-results').style.display = 'none';
+                invoiceBtn.disabled = true;
+                return;
+            }
+
+            const serviceSelect = document.getElementById('service-type');
+            const distanceInput = document.getElementById('distance-input');
+            const laborInput = document.getElementById('labor-hours');
+            const quoteResultsDiv = document.getElementById('quote-results');
+
+            const serviceAmount = parseFloat(serviceSelect.value) || 0;
+            const distance = parseFloat(distanceInput.value) || 0;
+            const laborHours = parseFloat(laborInput.value) || 0;
+
+            if (serviceAmount === 0 && distance === 0 && laborHours === 0) {
+                 showNotification('Please enter service details to generate a valid quote.', 'warning', 'calculator');
+                 quoteResultsDiv.style.display = 'none';
+                 invoiceBtn.disabled = true;
+                 return;
+            }
+
+            // Calculate costs
+            const travelCost = distance * TRAVEL_RATE_PER_KM;
+            const laborCost = laborHours * LABOR_RATE_PER_HOUR;
+            const subtotal = serviceAmount + travelCost + laborCost;
+
+            // Total with a flat 10% Platform Fee (simulated tax/commission)
+            const PLATFORM_FEE_RATE = 0.10;
+            const platformFee = subtotal * PLATFORM_FEE_RATE;
+            const total = subtotal + platformFee;
+
+            // Update DOM with breakdown
+            document.getElementById('quote-service').innerHTML = `**Service Fee (${serviceSelect.options[serviceSelect.selectedIndex].text.split('(')[0].trim()}):** <span>$${serviceAmount.toFixed(2)}</span>`;
+            document.getElementById('quote-travel').innerHTML = `**Travel Charge (${distance} KM @ $${TRAVEL_RATE_PER_KM.toFixed(2)}/KM):** <span>$${travelCost.toFixed(2)}</span>`;
+            document.getElementById('quote-labor').innerHTML = `**Labor Charge (${laborHours} Hours @ $${LABOR_RATE_PER_HOUR.toFixed(2)}/HR):** <span>$${laborCost.toFixed(2)}</span>`;
+            
+            // Add Platform Fee for realism
+            const platformFeeP = document.createElement('p');
+            platformFeeP.style.fontSize = '0.9em';
+            platformFeeP.style.color = 'var(--danger-red)';
+            platformFeeP.innerHTML = `**Platform Fee (10%):** <span>$${platformFee.toFixed(2)}</span>`;
+            
+            // Clear and append all
+            const quoteBreakdown = quoteResultsDiv.querySelector('h4').parentNode;
+            quoteBreakdown.querySelectorAll('p:not(.total-amount)').forEach(p => p.remove());
+            quoteBreakdown.insertBefore(document.getElementById('quote-service'), quoteBreakdown.querySelector('.total-amount'));
+            quoteBreakdown.insertBefore(document.getElementById('quote-travel'), quoteBreakdown.querySelector('.total-amount'));
+            quoteBreakdown.insertBefore(document.getElementById('quote-labor'), quoteBreakdown.querySelector('.total-amount'));
+            quoteBreakdown.insertBefore(platformFeeP, quoteBreakdown.querySelector('.total-amount'));
+            
+            document.getElementById('quote-total').textContent = `$${total.toFixed(2)}`;
+            quoteResultsDiv.style.display = 'block';
+            invoiceBtn.disabled = false;
+        }
+
+        /** Finalizes the accepted job, calculates earnings, and resets state. */
+        function completeJob() {
+            if (!currentAcceptedJob) {
+                showNotification('🛑 No job to complete.', 'error', 'ban');
+                return;
+            }
+            
+            // Calculate actual earnings (Total Revenue - Platform Fee)
+            const quoteTotal = parseFloat(document.getElementById('quote-total').textContent.replace('$', ''));
+            
+            // Assuming the total is split with the platform (e.g., 90% mechanic, 10% platform)
+            // Recalculate using components from generateQuote to be safe
+            const serviceAmount = parseFloat(document.getElementById('service-type').value) || 0;
+            const distance = parseFloat(document.getElementById('distance-input').value) || 0;
+            const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
+            
+            const MECHANIC_SHARE = 0.90; // Mechanic gets 90% of the total revenue
+            const jobRevenue = (serviceAmount + (distance * TRAVEL_RATE_PER_KM) + (laborHours * LABOR_RATE_PER_HOUR));
+            const mechanicEarnings = jobRevenue * MECHANIC_SHARE;
+
+            dailyEarnings += mechanicEarnings;
+            
+            // Notification and State Reset
+            showNotification(`💰 Job **${currentAcceptedJob.id}** successfully invoiced for $${quoteTotal.toFixed(2)}. Your estimated earnings increased by $${mechanicEarnings.toFixed(2)}.`, 'success', 'dollar-sign');
+            
+            currentAcceptedJob = null;
+            renderEarnings();
+            renderJobQueue();
+            
+            // Hide and disable quote tool
+            document.getElementById('quote-results').style.display = 'none';
+            invoiceBtn.disabled = true;
+
+            // Simulate putting a new job in the queue to keep the dashboard active
+            setTimeout(() => {
+                const newJobId = 'J' + Math.floor(Math.random() * 900 + 100);
+                jobQueue.push({ 
+                    id: newJobId, 
+                    distance: `${(Math.random() * 10).toFixed(1)} KM`, 
+                    time: `${Math.floor(Math.random() * 20 + 5)} min`, 
+                    issue: Math.random() < 0.5 ? 'Fuel Delivery Needed' : 'Ignition Problem', 
+                    payment: parseFloat((Math.random() * 100 + 50).toFixed(2)) 
+                });
+                showNotification(`🔔 New job alert! Job ${newJobId} added to the queue.`, 'warning', 'plus-circle');
+                renderJobQueue();
+            }, 3000);
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeUserDatabase();
+            updateClock();
+            renderApp(); // Initial render to show login screen
+        });
+    </script>
+</body>
+</html>

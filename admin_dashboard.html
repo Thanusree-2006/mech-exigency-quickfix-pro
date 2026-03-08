@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Mech Exigency</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #d4f1f9, #f0faff);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: #0077b6;
+      color: white;
+      text-align: center;
+      padding: 1em;
+      font-size: 1.6em;
+      letter-spacing: 1px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 2em auto;
+      background: white;
+      padding: 2em;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #0077b6;
+      border-bottom: 2px solid #caf0f8;
+      padding-bottom: 5px;
+    }
+    input[type=password] {
+      width: 70%;
+      padding: 0.6em;
+      font-size: 1em;
+      border-radius: 5px;
+      border: 1px solid #0077b6;
+    }
+    button {
+      background: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0.6em 1em;
+      margin-top: 0.6em;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background 0.3s;
+    }
+    button:hover { background: #023e8a; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1em;
+    }
+    th, td {
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      padding: 10px;
+    }
+    th {
+      background: #f0faff;
+      color: #0077b6;
+    }
+    tr:hover { background: #f7fcff; }
+    .hidden { display: none; }
+    .logout-btn {
+      background: #dc3545;
+      float: right;
+    }
+  </style>
+</head>
+<body>
+  <header>Admin Panel - Mech Exigency</header>
+
+  <!-- Admin Login Section -->
+  <div class="container" id="admin-login">
+    <h2>Admin Login</h2>
+    <p>Enter your admin password to access the panel:</p>
+    <input type="password" id="admin-password" placeholder="Enter admin password">
+    <button onclick="adminLogin()">Login</button>
+    <p id="error-msg" style="color:red;font-weight:bold;"></p>
+  </div>
+
+  <!-- Admin Dashboard Section -->
+  <div class="container hidden" id="admin-dashboard">
+    <h2>Welcome, Admin</h2>
+    <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+
+    <h3>User Details</h3>
+    <table id="user-table">
+      <thead>
+        <tr><th>Username</th><th>Password</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <h3>Mechanic Details</h3>
+    <table id="mechanic-table">
+      <thead>
+        <tr><th>Name</th><th>Specialization</th><th>Contact</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    // --- Admin Password (Change this if needed) ---
+    const ADMIN_PASSWORD = "admin123";
+
+    // Dummy data (replace with localStorage or DB later)
+    let users = JSON.parse(localStorage.getItem("mech_users")) || [
+      { username: "john_doe", password: "12345" },
+      { username: "amrutha", password: "pass2025" }
+    ];
+
+    let mechanics = JSON.parse(localStorage.getItem("mech_mechanics")) || [
+      { name: "Ravi Kumar", specialization: "Engine Repair", contact: "9876543210" },
+      { name: "Suresh Reddy", specialization: "Brake Specialist", contact: "9123456789" }
+    ];
+
+    // --- Login Function ---
+    function adminLogin() {
+      const inputPwd = document.getElementById("admin-password").value;
+      const loginDiv = document.getElementById("admin-login");
+      const dashDiv = document.getElementById("admin-dashboard");
+      const errorMsg = document.getElementById("error-msg");
+
+      if (inputPwd === ADMIN_PASSWORD) {
+        loginDiv.classList.add("hidden");
+        dashDiv.classList.remove("hidden");
+        renderTables();
+      } else {
+        errorMsg.textContent = "Incorrect password!";
+      }
+    }
+
+    // --- Logout Function ---
+    function logoutAdmin() {
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("admin-login").classList.remove("hidden");
+      document.getElementById("admin-password").value = "";
+      document.getElementById("error-msg").textContent = "";
+    }
+
+    // --- Render User Table ---
+    function renderTables() {
+      const userTable = document.getElementById("user-table").querySelector("tbody");
+      userTable.innerHTML = "";
+      users.forEach((u, i) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${u.username}</td>
+          <td>${u.password}</td>
+          <td><button onclick="deleteUser(${i})">Delete</button></td>
+        `;
+        userTable.appendChild(row);
+      });
+
+      const mechanicTable = document.getElementById("mechanic-table").querySelector("tbody");
+      mechanicTable.innerHTML = "";
+      mechanics.forEach((m, i) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${m.name}</td>
+          <td>${m.specialization}</td>
+          <td>${m.contact}</td>
+          <td><button onclick="deleteMechanic(${i})">Delete</button></td>
+        `;
+        mechanicTable.appendChild(row);
+      });
+    }
+
+    // --- Delete User ---
+    function deleteUser(index) {
+      if (confirm("Are you sure you want to delete this user?")) {
+        users.splice(index, 1);
+        localStorage.setItem("mech_users", JSON.stringify(users));
+        renderTables();
+      }
+    }
+
+    // --- Delete Mechanic ---
+    function deleteMechanic(index) {
+      if (confirm("Are you sure you want to delete this mechanic?")) {
+        mechanics.splice(index, 1);
+        localStorage.setItem("mech_mechanics", JSON.stringify(mechanics));
+        renderTables();
+      }
+    }
+  </script>
+</body>
+</html>
